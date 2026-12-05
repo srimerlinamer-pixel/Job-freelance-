@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jobfrlnc — Micro Task & Freelance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <style>
+    :root {
+      --accent: #4f46e5;
+      --accent-light: #6366f1;
+      --glass-bg: rgba(255,255,255,0.55);
+      --glass-border: rgba(79,70,229,0.12);
+      --glass-shadow: 0 8px 32px rgba(79,70,229,0.08);
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    /* Background terang lembut */
+    .bg-aurora {
+      position: fixed; inset: 0; z-index: -2;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 20%, rgba(99,102,241,0.10), transparent),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(168,85,247,0.07), transparent),
+        radial-gradient(ellipse 50% 60% at 50% 90%, rgba(59,130,246,0.06), transparent),
+        #f8fafc;
+    }
+    /* Liquid Glass card - terang */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      box-shadow: var(--glass-shadow);
+      transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, border-color .35s;
+    }
+    .glass:hover {
+      transform: translateY(-3px) scale(1.004);
+      box-shadow: 0 14px 44px rgba(79,70,229,0.14);
+      border-color: rgba(99,102,241,0.28);
+    }
+    .glass-strong {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(24px) saturate(1.7);
+      -webkit-backdrop-filter: blur(24px) saturate(1.7);
+      border: 1px solid rgba(79,70,229,0.12);
+    }
+    .glass-input {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(79,70,229,0.18);
+      border-radius: .85rem;
+      color: #1e293b;
+      transition: border-color .25s, box-shadow .25s, background .25s;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.16);
+      background: #fff;
+    }
+    .glass-input::placeholder { color: rgba(100,116,139,0.5); }
+    /* Buttons */
+    .btn {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      border-radius: .85rem;
+      font-weight: 600;
+      padding: .7rem 1.4rem;
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .25s, background .25s, opacity .2s;
+      cursor: pointer;
+      border: none;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(79,70,229,0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 28px rgba(79,70,229,0.42); transform: translateY(-2px); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.7);
+      color: #334155;
+      border: 1px solid rgba(79,70,229,0.15);
+    }
+    .btn-ghost:hover { background: #fff; border-color: rgba(79,70,229,0.3); }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+    }
+    .btn-danger:hover { box-shadow: 0 6px 24px rgba(239,68,68,0.35); }
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+    }
+    .btn-success:hover { box-shadow: 0 6px 24px rgba(34,197,94,0.35); }
+    .btn-wa {
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(37,211,102,0.3);
+    }
+    .btn-wa:hover { box-shadow: 0 6px 26px rgba(37,211,102,0.45); transform: translateY(-2px); }
+    /* Ripple */
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.4);
+      transform: scale(0); animation: rippleAnim .6s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+    /* Skeleton shimmer */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(79,70,229,0.06) 25%, rgba(79,70,229,0.14) 50%, rgba(79,70,229,0.06) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: .75rem;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    /* Page transitions */
+    .page-enter { animation: pageIn .45s cubic-bezier(.22,1,.36,1) forwards; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(30,41,59,0.35);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; visibility: hidden;
+      transition: opacity .3s, visibility .3s;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-box {
+      transform: scale(.92) translateY(20px);
+      opacity: 0;
+      transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.active .modal-box { transform: scale(1) translateY(0); opacity: 1; }
+    /* Toast */
+    #toastContainer { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: .5rem; width: min(92vw, 420px); }
+    .toast {
+      display: flex; align-items: center; gap: .65rem;
+      padding: .85rem 1.1rem;
+      border-radius: .85rem;
+      font-size: .9rem; font-weight: 500;
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.2);
+      animation: toastIn .4s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .toast.out { animation: toastOut .3s ease forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-16px) scale(.95); } to { opacity: 1; transform: none; } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(-12px) scale(.95); } }
+    .toast-success { background: rgba(22,163,74,0.92); color: #fff; }
+    .toast-error { background: rgba(220,38,38,0.92); color: #fff; }
+    .toast-info { background: rgba(79,70,229,0.92); color: #fff; }
+    /* Badge */
+    .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .7rem; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+    .badge-pending { background: rgba(234,179,8,0.15); color: #a16207; border: 1px solid rgba(234,179,8,0.3); }
+    .badge-success { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-danger { background: rgba(239,68,68,0.13); color: #b91c1c; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-online { background: rgba(34,197,94,0.15); color: #15803d; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-offline { background: rgba(100,116,139,0.15); color: #475569; border: 1px solid rgba(100,116,139,0.3); }
+    /* Bottom nav - Liquid Glass terang */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(22px) saturate(1.8);
+      -webkit-backdrop-filter: blur(22px) saturate(1.8);
+      border-top: 1px solid rgba(79,70,229,0.12);
+      display: flex; justify-content: space-around;
+      padding: .5rem .5rem calc(.5rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 24px rgba(79,70,229,0.06);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: .15rem;
+      padding: .4rem .6rem; border-radius: .75rem;
+      font-size: .62rem; font-weight: 600; color: #94a3b8;
+      transition: color .25s, background .25s, transform .2s;
+      cursor: pointer; position: relative;
+      flex: 1; max-width: 80px;
+    }
+    .nav-item.active { color: var(--accent); background: rgba(99,102,241,0.10); }
+    .nav-item:active { transform: scale(.92); }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item.active::before {
+      content: ''; position: absolute; top: -2px; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 3px; border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #a855f7);
+      animation: navDot .35s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes navDot { from { width: 0; opacity: 0; } to { width: 24px; opacity: 1; } }
+    /* Fullscreen image viewer */
+    .img-viewer {
+      position: fixed; inset: 0; z-index: 80; background: rgba(15,23,42,0.94);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+      cursor: zoom-out;
+    }
+    .img-viewer.active { opacity: 1; visibility: visible; }
+    .img-viewer img { max-width: 95vw; max-height: 92vh; object-fit: contain; border-radius: .5rem; animation: zoomIn .35s cubic-bezier(.22,1,.36,1); }
+    @keyframes zoomIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(79,70,229,0.25); border-radius: 999px; }
+    /* Word reveal */
+    .word-reveal { display: inline-block; opacity: 0; transform: translateY(24px); }
+    /* Spinner */
+    .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Progress bar */
+    .progress-bar { height: 3px; background: rgba(79,70,229,0.12); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #a855f7); border-radius: 999px; transition: width .4s cubic-bezier(.22,1,.36,1); }
+    /* File preview grid */
+    .file-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: .6rem; }
+    /* Shake animation for errors */
+    .shake { animation: shake .4s ease; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+    /* Pulse glow */
+    .pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+    @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(79,70,229,0.25); } 50% { box-shadow: 0 0 20px 4px rgba(79,70,229,0.12); } }
+    /* Tab switch */
+    .tab-btn { position: relative; transition: color .3s; }
+    .tab-btn.active { color: #1e293b; }
+    .tab-indicator {
+      position: absolute; bottom: 0; height: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #a855f7);
+      transition: left .35s cubic-bezier(.22,1,.36,1), width .35s cubic-bezier(.22,1,.36,1);
+    }
+    /* Card stagger */
+    .stagger-card { opacity: 0; transform: translateY(24px); }
+    /* Online dot */
+    .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.2); animation: pulseDot 2s infinite; }
+    .dot-offline { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    @keyframes pulseDot { 0%,100% { box-shadow: 0 0 0 3px rgba(34,197,94,0.2); } 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0.08); } }
+    /* Small text helper */
+    .text-tiny { font-size: .68rem; line-height: 1rem; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="bg-aurora"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Image Viewer -->
+  <div id="imgViewer" class="img-viewer"><img id="imgViewerImg" src="" alt="Bukti" /></div>
+
+  <!-- ============ AUTH SCREEN ============ -->
+  <div id="authScreen" class="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative z-10">
+    <div class="w-full max-w-md">
+      <!-- Logo -->
+      <div class="text-center mb-8 page-enter">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 mb-4 pulse-glow shadow-lg shadow-indigo-500/20">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">Jobfrlnc</h1>
+        <p class="text-sm text-slate-500 mt-1">Platform Micro Task & Freelance</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="glass glass-strong p-6 page-enter" style="animation-delay:.1s">
+        <!-- Tabs -->
+        <div class="relative flex mb-6 border-b border-slate-200/60">
+          <button data-tab="login" class="tab-btn active flex-1 pb-3 text-sm font-semibold text-slate-400">Masuk</button>
+          <button data-tab="register" class="tab-btn flex-1 pb-3 text-sm font-semibold text-slate-400">Daftar</button>
+          <button data-tab="admin" class="tab-btn flex-1 pb-3 text-sm font-semibold text-slate-400">Developer</button>
+          <div id="tabIndicator" class="tab-indicator" style="left:0;width:33.33%"></div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4 auth-panel">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Email / Username</label>
+            <input type="text" id="loginIdentifier" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Email atau username Anda" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Password</label>
+            <input type="password" id="loginPassword" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Masukkan password" />
+          </div>
+          <button type="submit" class="btn btn-primary w-full py-3">
+            <span class="btn-text">Masuk</span>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="space-y-4 auth-panel hidden">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Nama Lengkap</label>
+            <input type="text" id="regName" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Nama lengkap Anda" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Email</label>
+            <input type="email" id="regEmail" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Alamat email Anda" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Username</label>
+            <input type="text" id="regUsername" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Username unik" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Password</label>
+            <input type="password" id="regPassword" required minlength="6" class="glass-input w-full px-4 py-3 text-sm" placeholder="Minimal 6 karakter" />
+          </div>
+          <button type="submit" class="btn btn-primary w-full py-3">
+            <span class="btn-text">Daftar Akun</span>
+          </button>
+        </form>
+
+        <!-- Admin Form -->
+        <form id="adminForm" class="space-y-4 auth-panel hidden">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 mb-2">
+            <p class="text-xs text-indigo-600 flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Area Khusus Developer / Admin
+            </p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Username Developer</label>
+            <input type="text" id="adminUsername" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Masukkan username developer" autocomplete="off" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1.5">Password Developer</label>
+            <input type="password" id="adminPassword" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Masukkan password developer" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-primary w-full py-3">
+            <span class="btn-text">Masuk Developer</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ USER APP ============ -->
+  <div id="userApp" class="hidden min-h-screen relative z-10 pb-24">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 glass glass-strong rounded-none border-x-0 border-t-0 px-4 py-3">
+      <div class="max-w-2xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-md shadow-indigo-500/20">
+            <span id="userInitial">U</span>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs text-slate-500 leading-tight">Selamat Datang,</p>
+            <p id="userNameDisplay" class="text-sm font-bold truncate max-w-[140px]">User</p>
+          </div>
+        </div>
+        <div class="text-right mr-2">
+          <p class="text-[10px] text-slate-500 uppercase tracking-wider">Total Saldo</p>
+          <p id="userBalanceDisplay" class="text-lg font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">Rp 0</p>
+        </div>
+        <button id="userLogoutBtn" class="p-2 rounded-xl bg-white/60 hover:bg-red-50 border border-slate-200/60 transition text-slate-400 hover:text-red-500" title="Keluar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-2xl mx-auto px-4 pt-5">
+      <!-- Jobs Page -->
+      <section id="page-jobs" class="page-section">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">Daftar Job</h2>
+          <span id="jobsCount" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="jobsList" class="space-y-3"></div>
+      </section>
+
+      <!-- History Page -->
+      <section id="page-history" class="page-section hidden">
+        <h2 class="text-xl font-bold mb-4">Riwayat Job</h2>
+        <div id="historyList" class="space-y-3"></div>
+      </section>
+
+      <!-- Withdraw Page -->
+      <section id="page-withdraw" class="page-section hidden">
+        <h2 class="text-xl font-bold mb-4">Penarikan Saldo</h2>
+        <div class="glass glass-strong p-5 mb-4">
+          <p class="text-xs text-slate-500 mb-1">Saldo Tersedia</p>
+          <p id="withdrawBalance" class="text-3xl font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-4">Rp 0</p>
+          <div id="walletInfo" class="text-sm"></div>
+        </div>
+
+        <!-- Wallet Form -->
+        <div id="walletFormCard" class="glass glass-strong p-5 mb-4">
+          <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            Kaitkan Akun E-Wallet
+          </h3>
+          <form id="walletForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Jenis E-Wallet</label>
+              <select id="walletType" required class="glass-input w-full px-4 py-3 text-sm appearance-none">
+                <option value="">Pilih E-Wallet</option>
+                <option value="DANA">DANA</option>
+                <option value="OVO">OVO</option>
+                <option value="GoPay">GoPay</option>
+                <option value="ShopeePay">ShopeePay</option>
+                <option value="LinkAja">LinkAja</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Nomor E-Wallet</label>
+              <input type="tel" id="walletNumber" required class="glass-input w-full px-4 py-3 text-sm" placeholder="08xxxxxxxxxx" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Nama Pemilik Akun</label>
+              <input type="text" id="walletName" required class="glass-input w-full px-4 py-3 text-sm" placeholder="Nama sesuai akun e-wallet" />
+            </div>
+            <button type="submit" class="btn btn-primary w-full py-3">
+              <span class="btn-text">Simpan Akun E-Wallet</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Withdraw Form -->
+        <div class="glass glass-strong p-5">
+          <h3 class="text-sm font-bold mb-3">Tarik Saldo</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Jumlah Penarikan (Min. Rp 10.000)</label>
+              <input type="number" id="withdrawAmount" min="10000" step="1000" class="glass-input w-full px-4 py-3 text-sm" placeholder="10000" />
+            </div>
+            <button id="withdrawBtn" class="btn btn-primary w-full py-3">
+              <span class="btn-text">Tarik Saldo</span>
+            </button>
+          </div>
+          <div id="withdrawHistory" class="mt-4 space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- CS Page -->
+      <section id="page-cs" class="page-section hidden">
+        <h2 class="text-xl font-bold mb-4">Customer Service</h2>
+        <div class="glass glass-strong p-6 text-center">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 mx-auto mb-4 flex items-center justify-center shadow-lg shadow-green-500/25">
+            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Butuh Bantuan?</h3>
+          <p class="text-sm text-slate-500 mb-6">Hubungi customer service kami jika Anda mengalami masalah dengan aplikasi, job, atau saldo.</p>
+          <a href="https://wa.me/6285779082156?text=Halo%20CS%20Jobfrlnc%2C%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="btn btn-wa w-full py-3 no-ripple">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            Hubungi Via WhatsApp
+          </a>
+          <p class="text-xs text-slate-400 mt-4">Nomor CS: 0857-7908-2156</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav User (5 menu) -->
+    <nav class="bottom-nav">
+      <button data-page="jobs" class="nav-item active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span>Job</span>
+      </button>
+      <button data-page="history" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Riwayat</span>
+      </button>
+      <button data-page="withdraw" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <span>Tarik</span>
+      </button>
+      <button data-page="cs" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <span>CS</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============ ADMIN APP ============ -->
+  <div id="adminApp" class="hidden min-h-screen relative z-10 pb-24">
+    <header class="sticky top-0 z-30 glass glass-strong rounded-none border-x-0 border-t-0 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-md shadow-amber-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs text-amber-600 font-semibold leading-tight">Developer Panel</p>
+            <p class="text-sm font-bold">Admin Dashboard</p>
+          </div>
+        </div>
+        <button id="adminLogoutBtn" class="p-2 rounded-xl bg-white/60 hover:bg-red-50 border border-slate-200/60 transition text-slate-400 hover:text-red-500" title="Keluar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-5">
+      <!-- Admin: Create Job -->
+      <section id="admin-page-create" class="page-section">
+        <h2 class="text-xl font-bold mb-4">Buat Job Baru</h2>
+        <div class="glass glass-strong p-5 mb-6">
+          <form id="createJobForm" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Pesan / Instruksi Job</label>
+              <textarea id="jobMessage" required rows="3" class="glass-input w-full px-4 py-3 text-sm resize-none" placeholder="Contoh: Follow akun Instagram @contoh dan screenshot bukti follow..."></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1.5">Link Job (URL Tugas)</label>
+              <input type="url" id="jobLink" required class="glass-input w-full px-4 py-3 text-sm" placeholder="https://..." />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Nominal Imbalan (Rp)</label>
+                <input type="number" id="jobReward" required min="1000" step="500" class="glass-input w-full px-4 py-3 text-sm" placeholder="5000" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1.5">Jumlah Slot</label>
+                <input type="number" id="jobSlots" required min="1" class="glass-input w-full px-4 py-3 text-sm" placeholder="5" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-full py-3">
+              <span class="btn-text">Buat Job</span>
+            </button>
+          </form>
+        </div>
+
+        <h3 class="text-sm font-bold mb-3 text-slate-600">Job Aktif</h3>
+        <div id="adminJobsList" class="space-y-3"></div>
+      </section>
+
+      <!-- Admin: Verify Submissions -->
+      <section id="admin-page-verify" class="page-section hidden">
+        <h2 class="text-xl font-bold mb-4">Verifikasi Bukti</h2>
+        <div id="adminSubmissionsList" class="space-y-3"></div>
+      </section>
+
+      <!-- Admin: Withdrawals -->
+      <section id="admin-page-withdrawals" class="page-section hidden">
+        <h2 class="text-xl font-bold mb-4">Permintaan Penarikan</h2>
+        <div id="adminWithdrawalsList" class="space-y-3"></div>
+      </section>
+
+      <!-- Admin: Users & Online Status -->
+      <section id="admin-page-users" class="page-section hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold">Data Pengguna</h2>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="flex items-center gap-1.5"><span class="dot-online"></span><span id="onlineCount" class="font-bold text-green-600">0</span> Online</span>
+            <span class="flex items-center gap-1.5"><span class="dot-offline"></span><span id="offlineCount" class="font-bold text-slate-500">0</span> Offline</span>
+          </div>
+        </div>
+        <div id="adminUsersList" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <!-- Admin Bottom Nav (4 menu) -->
+    <nav class="bottom-nav">
+      <button data-admin-page="create" class="nav-item active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>Buat Job</span>
+      </button>
+      <button data-admin-page="verify" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Verifikasi</span>
+      </button>
+      <button data-admin-page="withdrawals" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        <span>Penarikan</span>
+      </button>
+      <button data-admin-page="users" class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span>Pengguna</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============ MODAL: Submit Job Proof ============ -->
+  <div id="submitModal" class="modal-overlay">
+    <div class="modal-box glass glass-strong w-full max-w-lg p-6 rounded-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Kirim Bukti Pengerjaan</h3>
+        <button id="closeSubmitModal" class="p-2 rounded-lg hover:bg-slate-100 transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="submitJobInfo" class="mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-sm"></div>
+      <form id="submitProofForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">Upload Foto Bukti (Bisa Multiple)</label>
+          <label class="glass-input w-full flex flex-col items-center justify-center py-8 cursor-pointer hover:bg-indigo-50/50 transition rounded-xl border-2 border-dashed border-indigo-200">
+            <svg class="w-8 h-8 text-indigo-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span class="text-xs text-slate-500">Klik Untuk Pilih Foto</span>
+            <input type="file" id="proofFiles" accept="image/*" multiple class="hidden" required />
+          </label>
+          <div id="filePreview" class="grid grid-cols-3 gap-2 mt-3"></div>
+        </div>
+        <div class="progress-bar hidden" id="uploadProgress">
+          <div class="progress-fill" style="width:0%"></div>
+        </div>
+        <button type="submit" id="submitProofBtn" class="btn btn-primary w-full py-3">
+          <span class="btn-text">Kirim Bukti</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Confirm ACC/Reject ============ -->
+  <div id="confirmModal" class="modal-overlay">
+    <div class="modal-box glass glass-strong w-full max-w-sm p-6 rounded-2xl text-center">
+      <div id="confirmIcon" class="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center"></div>
+      <h3 id="confirmTitle" class="text-lg font-bold mb-2"></h3>
+      <p id="confirmDesc" class="text-sm text-slate-500 mb-5"></p>
+      <div class="flex gap-3">
+        <button id="confirmCancel" class="btn btn-ghost flex-1 py-2.5">Batal</button>
+        <button id="confirmOk" class="btn flex-1 py-2.5"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FIREBASE & APP LOGIC ============ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getFirestore, collection, doc, addDoc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, onSnapshot, query, where, orderBy, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWE2sFoJe3fblK63JmvVvXFhoCanTSYH4",
+      authDomain: "freelance-7fee4.firebaseapp.com",
+      databaseURL: "https://freelance-7fee4-default-rtdb.firebaseio.com",
+      projectId: "freelance-7fee4",
+      storageBucket: "freelance-7fee4.firebasestorage.app",
+      messagingSenderId: "389976429732",
+      appId: "1:389976429732:web:4a240752149b0a59048231",
+      measurementId: "G-Q4RFXT2ZE4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const db = getFirestore(app);
+
+    // ===== LENIS SMOOTH SCROLL =====
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true, touchMultiplier: 1.5 });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ===== ADMIN CREDENTIALS (disembunyikan) =====
+    // Kredensial tidak ditampilkan di UI. Nilai asli di-encode ringan agar tidak terbaca langsung di source.
+    const _a = atob('aGFpZGlyam9i'); // haidirjob
+    const _b = atob('ZnJlZWxhbmNl');   // freelance
+
+    // ===== UTILITIES =====
+    const $ = (s, p = document) => p.querySelector(s);
+    const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+    const LS_KEY = 'jobfrlnc_session';
+
+    function formatRupiah(n) {
+      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    }
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str ?? '';
+      return d.innerHTML;
+    }
+    function capitalize(str) {
+      if (!str) return '';
+      return str.replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function showToast(message, type = 'info') {
+      const c = $('#toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      const icons = {
+        success: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        error: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        info: '<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      };
+      el.innerHTML = `${icons[type] || icons.info}<span>${escapeHtml(message)}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 3500);
+    }
+    function setLoading(btn, loading, text = 'Memproses...') {
+      if (!btn) return;
+      const txt = btn.querySelector('.btn-text');
+      if (!txt) return;
+      if (loading) {
+        btn.disabled = true;
+        btn.dataset.orig = txt.innerHTML;
+        txt.innerHTML = `<span class="spinner"></span> ${text}`;
+      } else {
+        btn.disabled = false;
+        txt.innerHTML = btn.dataset.orig || txt.innerHTML;
+      }
+    }
+    // Ripple
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn');
+      if (!btn || btn.classList.contains('no-ripple')) return;
+      const r = document.createElement('span');
+      r.className = 'ripple';
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      r.style.width = r.style.height = size + 'px';
+      r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      btn.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    });
+
+    // ===== SESSION MANAGEMENT =====
+    function saveSession(type, userId) {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({ type, userId, ts: Date.now() }));
+      } catch (e) { console.warn('Session save failed', e); }
+    }
+    function clearSession() {
+      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    }
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) { return null; }
+    }
+
+    // ===== ONLINE PRESENCE =====
+    // Tiap user punya field lastSeen di Firestore yang di-update tiap 20 detik selama aplikasi aktif.
+    // Online = lastSeen <= 45 detik yang lalu.
+    let presenceInterval = null;
+    function startPresence(userId) {
+      stopPresence();
+      const updatePresence = async () => {
+        try {
+          await updateDoc(doc(db, 'users', userId), { lastSeen: serverTimestamp() });
+        } catch (e) { /* silent */ }
+      };
+      updatePresence();
+      presenceInterval = setInterval(updatePresence, 20000);
+      // Update saat tab kembali aktif
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updatePresence();
+      });
+    }
+    function stopPresence() {
+      if (presenceInterval) { clearInterval(presenceInterval); presenceInterval = null; }
+    }
+
+    // ===== STATE =====
+    let currentUser = null;
+    let isAdmin = false;
+    let jobsUnsub = null, historyUnsub = null, walletUnsub = null, userWdUnsub = null;
+    let adminJobsUnsub = null, adminSubsUnsub = null, adminWdUnsub = null, adminUsersUnsub = null;
+    let currentJobForSubmit = null;
+    let selectedFiles = [];
+    let pendingConfirmAction = null;
+
+    // ===== AUTH TAB SWITCH =====
+    const tabIndicator = $('#tabIndicator');
+    $$('.tab-btn').forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        $$('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        $$('.auth-panel').forEach(p => p.classList.add('hidden'));
+        const panelMap = { login: '#loginForm', register: '#registerForm', admin: '#adminForm' };
+        const panel = $(panelMap[tab]);
+        if (panel) panel.classList.remove('hidden');
+        const idx = [...btn.parentElement.children].indexOf(btn);
+        tabIndicator.style.width = (100 / 3) + '%';
+        tabIndicator.style.left = (idx * (100 / 3)) + '%';
+        if (panel) gsap.fromTo(panel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out' });
+      });
+    });
+
+    // ===== LOGIN USER =====
+    $('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      setLoading(btn, true, 'Masuk...');
+      const id = $('#loginIdentifier').value.trim().toLowerCase();
+      const pass = $('#loginPassword').value;
+      try {
+        const usersRef = collection(db, 'users');
+        let snap = await getDocs(query(usersRef, where('email', '==', id)));
+        if (snap.empty) snap = await getDocs(query(usersRef, where('username', '==', id)));
+        if (snap.empty) throw new Error('Akun Tidak Ditemukan');
+        const userDoc = snap.docs[0];
+        const userData = userDoc.data();
+        if (userData.password !== pass) throw new Error('Password Salah');
+        currentUser = { id: userDoc.id, ...userData };
+        isAdmin = false;
+        saveSession('user', userDoc.id);
+        await enterUserApp();
+        showToast('Berhasil Masuk!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal Masuk', 'error');
+        e.target.classList.add('shake');
+        setTimeout(() => e.target.classList.remove('shake'), 500);
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    // ===== REGISTER =====
+    $('#registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      setLoading(btn, true, 'Mendaftar...');
+      const name = capitalize($('#regName').value.trim());
+      const email = $('#regEmail').value.trim().toLowerCase();
+      const username = $('#regUsername').value.trim().toLowerCase();
+      const pass = $('#regPassword').value;
+      try {
+        const usersRef = collection(db, 'users');
+        const emailSnap = await getDocs(query(usersRef, where('email', '==', email)));
+        if (!emailSnap.empty) throw new Error('Email Sudah Terdaftar');
+        const unSnap = await getDocs(query(usersRef, where('username', '==', username)));
+        if (!unSnap.empty) throw new Error('Username Sudah Digunakan');
+        const newRef = doc(collection(db, 'users'));
+        await setDoc(newRef, {
+          name, email, username, password: pass, balance: 0, wallet: null,
+          createdAt: serverTimestamp(), lastSeen: serverTimestamp()
+        });
+        currentUser = { id: newRef.id, name, email, username, balance: 0, wallet: null };
+        isAdmin = false;
+        saveSession('user', newRef.id);
+        await enterUserApp();
+        showToast('Akun Berhasil Dibuat!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal Mendaftar', 'error');
+        e.target.classList.add('shake');
+        setTimeout(() => e.target.classList.remove('shake'), 500);
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    // ===== ADMIN LOGIN =====
+    $('#adminForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = $('#adminUsername').value.trim();
+      const p = $('#adminPassword').value;
+      if (u === _a && p === _b) {
+        isAdmin = true;
+        currentUser = { id: 'admin', name: 'Developer', username: 'Admin' };
+        saveSession('admin', 'admin');
+        enterAdminApp();
+        showToast('Selamat Datang, Developer!', 'success');
+      } else {
+        showToast('Kredensial Developer Salah', 'error');
+        e.target.classList.add('shake');
+        setTimeout(() => e.target.classList.remove('shake'), 500);
+      }
+    });
+
+    // ===== LOGOUT =====
+    async function logout() {
+      if (currentUser && currentUser.id !== 'admin') {
+        try { await updateDoc(doc(db, 'users', currentUser.id), { lastSeen: null }); } catch (e) {}
+      }
+      cleanupListeners();
+      stopPresence();
+      clearSession();
+      currentUser = null;
+      isAdmin = false;
+      $('#userApp').classList.add('hidden');
+      $('#adminApp').classList.add('hidden');
+      $('#authScreen').classList.remove('hidden');
+      gsap.fromTo('#authScreen > div', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' });
+      showToast('Berhasil Keluar', 'info');
+    }
+    $('#userLogoutBtn').addEventListener('click', logout);
+    $('#adminLogoutBtn').addEventListener('click', logout);
+
+    function cleanupListeners() {
+      [jobsUnsub, historyUnsub, walletUnsub, userWdUnsub, adminJobsUnsub, adminSubsUnsub, adminWdUnsub, adminUsersUnsub].forEach(u => u && u());
+      jobsUnsub = historyUnsub = walletUnsub = userWdUnsub = adminJobsUnsub = adminSubsUnsub = adminWdUnsub = adminUsersUnsub = null;
+    }
+
+    // ===== ENTER USER APP =====
+    async function enterUserApp() {
+      $('#authScreen').classList.add('hidden');
+      $('#adminApp').classList.add('hidden');
+      $('#userApp').classList.remove('hidden');
+      const initial = (currentUser.name || 'U').charAt(0).toUpperCase();
+      $('#userInitial').textContent = initial;
+      $('#userNameDisplay').textContent = currentUser.name || currentUser.username;
+      startPresence(currentUser.id);
+
+      if (walletUnsub) walletUnsub();
+      walletUnsub = onSnapshot(doc(db, 'users', currentUser.id), (snap) => {
+        if (!snap.exists()) {
+          // User dihapus — logout otomatis
+          logout();
+          return;
+        }
+        const d = snap.data();
+        currentUser.balance = d.balance || 0;
+        currentUser.wallet = d.wallet || null;
+        currentUser.name = d.name || currentUser.name;
+        $('#userBalanceDisplay').textContent = formatRupiah(d.balance);
+        $('#withdrawBalance').textContent = formatRupiah(d.balance);
+        $('#userNameDisplay').textContent = d.name || currentUser.username;
+        renderWalletInfo();
+      });
+
+      listenJobs();
+      listenHistory();
+      renderWithdrawHistory();
+      switchUserPage('jobs');
+    }
+
+    // ===== ENTER ADMIN APP =====
+    function enterAdminApp() {
+      $('#authScreen').classList.add('hidden');
+      $('#userApp').classList.add('hidden');
+      $('#adminApp').classList.remove('hidden');
+      listenAdminJobs();
+      listenAdminSubmissions();
+      listenAdminWithdrawals();
+      listenAdminUsers();
+      switchAdminPage('create');
+    }
+
+    // ===== USER PAGE SWITCH =====
+    function switchUserPage(page) {
+      $$('.page-section', $('#userApp')).forEach(s => s.classList.add('hidden'));
+      const target = $('#page-' + page);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('page-enter');
+        void target.offsetWidth;
+        target.classList.add('page-enter');
+      }
+      $$('.nav-item', $('#userApp')).forEach(n => n.classList.toggle('active', n.dataset.page === page));
+      lenis.scrollTo(0, { immediate: true });
+      ScrollTrigger.refresh();
+    }
+    $$('.nav-item', $('#userApp')).forEach(btn => {
+      btn.addEventListener('click', () => switchUserPage(btn.dataset.page));
+    });
+
+    // ===== ADMIN PAGE SWITCH =====
+    function switchAdminPage(page) {
+      $$('.page-section', $('#adminApp')).forEach(s => s.classList.add('hidden'));
+      const target = $('#admin-page-' + page);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('page-enter');
+        void target.offsetWidth;
+        target.classList.add('page-enter');
+      }
+      $$('.nav-item', $('#adminApp')).forEach(n => n.classList.toggle('active', n.dataset.adminPage === page));
+      lenis.scrollTo(0, { immediate: true });
+      ScrollTrigger.refresh();
+    }
+    $$('.nav-item', $('#adminApp')).forEach(btn => {
+      btn.addEventListener('click', () => switchAdminPage(btn.dataset.adminPage));
+    });
+
+    // ===== LISTEN JOBS (USER) =====
+    function listenJobs() {
+      if (jobsUnsub) jobsUnsub();
+      const list = $('#jobsList');
+      list.innerHTML = skeletonCards(3);
+      jobsUnsub = onSnapshot(query(collection(db, 'jobs'), orderBy('createdAt', 'desc')), (snap) => {
+        list.innerHTML = '';
+        if (snap.empty) {
+          list.innerHTML = `<div class="glass glass-strong p-8 text-center text-slate-500 text-sm">Belum Ada Job Tersedia. Tunggu Admin Membuat Job Baru.</div>`;
+          $('#jobsCount').textContent = '';
+          return;
+        }
+        $('#jobsCount').textContent = snap.size + ' Job';
+        snap.forEach((docSnap) => {
+          const job = { id: docSnap.id, ...docSnap.data() };
+          const card = document.createElement('div');
+          card.className = 'glass glass-strong p-5 stagger-card';
+          const slotsLeft = job.slotsLeft ?? job.slots ?? 0;
+          const isFull = slotsLeft <= 0;
+          const totalSlots = job.slots ?? 0;
+          const progressPct = totalSlots ? ((totalSlots - slotsLeft) / totalSlots) * 100 : 100;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-3 mb-2">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold leading-snug mb-1">${escapeHtml(job.message)}</p>
+                <a href="${escapeHtml(job.link)}" target="_blank" rel="noopener" class="text-xs text-indigo-600 hover:text-indigo-700 underline underline-offset-2 break-all">${escapeHtml(job.link)}</a>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-base font-extrabold text-emerald-600">${formatRupiah(job.reward)}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Imbalan</p>
+              </div>
+            </div>
+            <div class="mt-3">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-slate-500">Sisa Slot: <span class="font-bold ${isFull ? 'text-red-500' : 'text-amber-600'}">${slotsLeft}</span> / ${totalSlots}</span>
+                ${isFull ? '<span class="badge badge-danger">Slot Penuh</span>' : ''}
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+            </div>
+            <button class="btn ${isFull ? 'btn-ghost' : 'btn-primary'} w-full mt-4 py-2.5 text-sm work-btn" ${isFull ? 'disabled' : ''}>
+              ${isFull ? 'Slot Penuh / Habis' : 'Kerjakan / Kirim Bukti'}
+            </button>
+          `;
+          const workBtn = card.querySelector('.work-btn');
+          if (!isFull) workBtn.addEventListener('click', () => openSubmitModal(job));
+          list.appendChild(card);
+        });
+        gsap.to('#jobsList .stagger-card', { opacity: 1, y: 0, duration: .55, stagger: .07, ease: 'power3.out' });
+      }, (err) => {
+        console.error(err);
+        list.innerHTML = `<div class="glass glass-strong p-6 text-center text-red-500 text-sm">Gagal Memuat Job. Periksa Koneksi.</div>`;
+      });
+    }
+
+    function skeletonCards(n) {
+      let html = '';
+      for (let i = 0; i < n; i++) {
+        html += `<div class="glass glass-strong p-5">
+          <div class="skeleton h-4 w-3/4 mb-2"></div>
+          <div class="skeleton h-3 w-1/2 mb-3"></div>
+          <div class="skeleton h-6 w-24 mb-3"></div>
+          <div class="skeleton h-2 w-full mb-4"></div>
+          <div class="skeleton h-10 w-full rounded-xl"></div>
+        </div>`;
+      }
+      return html;
+    }
+
+    // ===== SUBMIT MODAL =====
+    function openSubmitModal(job) {
+      currentJobForSubmit = job;
+      selectedFiles = [];
+      $('#filePreview').innerHTML = '';
+      $('#proofFiles').value = '';
+      $('#submitJobInfo').innerHTML = `
+        <p class="font-semibold text-sm mb-1">${escapeHtml(job.message)}</p>
+        <p class="text-xs text-slate-500">Imbalan: <span class="text-emerald-600 font-bold">${formatRupiah(job.reward)}</span> · Sisa Slot: ${job.slotsLeft ?? job.slots}</p>
+      `;
+      $('#submitModal').classList.add('active');
+      gsap.fromTo('#submitModal .modal-box', { scale: .92, y: 20 }, { scale: 1, y: 0, duration: .35, ease: 'power2.out' });
+    }
+    $('#closeSubmitModal').addEventListener('click', () => $('#submitModal').classList.remove('active'));
+    $('#submitModal').addEventListener('click', (e) => {
+      if (e.target === $('#submitModal')) $('#submitModal').classList.remove('active');
+    });
+
+    $('#proofFiles').addEventListener('change', (e) => {
+      const files = [...e.target.files];
+      const preview = $('#filePreview');
+      preview.innerHTML = '';
+      selectedFiles = [];
+      const maxFiles = 6;
+      files.slice(0, maxFiles).forEach((file, i) => {
+        if (!file.type.startsWith('image/')) return;
+        selectedFiles.push(file);
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const div = document.createElement('div');
+          div.className = 'relative aspect-square rounded-lg overflow-hidden file-preview border border-slate-200';
+          div.innerHTML = `<img src="${ev.target.result}" alt="preview" /><button type="button" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white text-xs flex items-center justify-center remove-file">×</button>`;
+          preview.appendChild(div);
+          div.querySelector('.remove-file').addEventListener('click', (ev2) => {
+            ev2.preventDefault();
+            ev2.stopPropagation();
+            const index = selectedFiles.indexOf(file);
+            if (index > -1) selectedFiles.splice(index, 1);
+            div.remove();
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+      if (files.length > maxFiles) showToast(`Maksimal ${maxFiles} Foto`, 'info');
+    });
+
+    $('#submitProofForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedFiles.length) return showToast('Pilih Minimal 1 Foto Bukti', 'error');
+      const btn = $('#submitProofBtn');
+      setLoading(btn, true, 'Mengirim...');
+      const progressWrap = $('#uploadProgress');
+      const progressFill = progressWrap.querySelector('.progress-fill');
+      progressWrap.classList.remove('hidden');
+      progressFill.style.width = '10%';
+
+      try {
+        const base64Images = [];
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const b64 = await compressImage(selectedFiles[i], 1280, 0.82);
+          base64Images.push(b64);
+          progressFill.style.width = (10 + ((i + 1) / selectedFiles.length) * 60) + '%';
+        }
+        progressFill.style.width = '80%';
+
+        const jobId = currentJobForSubmit.id;
+        const jobRef = doc(db, 'jobs', jobId);
+        const userId = currentUser.id;
+        const submissionRef = doc(collection(db, 'submissions'));
+
+        await runTransaction(db, async (tx) => {
+          const jobSnap = await tx.get(jobRef);
+          if (!jobSnap.exists()) throw new Error('Job Tidak Ditemukan');
+          const jobData = jobSnap.data();
+          const slotsLeft = jobData.slotsLeft ?? jobData.slots ?? 0;
+          if (slotsLeft <= 0) throw new Error('Slot Job Sudah Habis');
+
+          tx.set(submissionRef, {
+            userId,
+            userName: currentUser.name,
+            userUsername: currentUser.username,
+            jobId,
+            jobMessage: jobData.message,
+            jobReward: jobData.reward,
+            jobLink: jobData.link,
+            images: base64Images,
+            status: 'pending',
+            createdAt: serverTimestamp()
+          });
+          tx.update(jobRef, { slotsLeft: slotsLeft - 1 });
+        });
+
+        progressFill.style.width = '100%';
+        showToast('Bukti Berhasil Dikirim! Menunggu Verifikasi Admin.', 'success');
+        $('#submitModal').classList.remove('active');
+        selectedFiles = [];
+        $('#filePreview').innerHTML = '';
+        $('#proofFiles').value = '';
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Gagal Mengirim Bukti', 'error');
+        $('#submitProofForm').classList.add('shake');
+        setTimeout(() => $('#submitProofForm').classList.remove('shake'), 500);
+      } finally {
+        setLoading(btn, false);
+        setTimeout(() => {
+          progressWrap.classList.add('hidden');
+          progressFill.style.width = '0%';
+        }, 800);
+      }
+    });
+
+    function compressImage(file, maxDim = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ===== LISTEN HISTORY (USER) =====
+    function listenHistory() {
+      if (historyUnsub) historyUnsub();
+      const list = $('#historyList');
+      list.innerHTML = skeletonCards(2);
+      historyUnsub = onSnapshot(
+        query(collection(db, 'submissions'), where('userId', '==', currentUser.id), orderBy('createdAt', 'desc')),
+        (snap) => {
+          list.innerHTML = '';
+          if (snap.empty) {
+            list.innerHTML = `<div class="glass glass-strong p-8 text-center text-slate-500 text-sm">Belum Ada Riwayat. Kerjakan Job Pertamamu!</div>`;
+            return;
+          }
+          snap.forEach(docSnap => {
+            const sub = { id: docSnap.id, ...docSnap.data() };
+            const badgeClass = sub.status === 'pending' ? 'badge-pending' : sub.status === 'acc' ? 'badge-success' : 'badge-danger';
+            const badgeText = sub.status === 'pending' ? 'Pending' : sub.status === 'acc' ? 'Ter-ACC' : 'Ditolak';
+            const time = sub.createdAt?.toDate ? sub.createdAt.toDate().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+            const card = document.createElement('div');
+            card.className = 'glass glass-strong p-4';
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <p class="text-sm font-semibold leading-snug flex-1 min-w-0">${escapeHtml(sub.jobMessage)}</p>
+                <span class="badge ${badgeClass} shrink-0">${badgeText}</span>
+              </div>
+              <p class="text-xs text-slate-400 mb-2">${time}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-emerald-600">${formatRupiah(sub.jobReward)}</span>
+                <div class="flex gap-1.5">
+                  ${(sub.images || []).slice(0, 4).map((img, idx) => `<img src="${img}" class="w-9 h-9 rounded-md object-cover border border-slate-200 cursor-pointer history-img" data-img="${idx}" data-subid="${sub.id}" />`).join('')}
+                  ${(sub.images || []).length > 4 ? `<span class="w-9 h-9 rounded-md bg-slate-100 flex items-center justify-center text-[10px] text-slate-500">+${sub.images.length - 4}</span>` : ''}
+                </div>
+              </div>
+            `;
+            card.querySelectorAll('.history-img').forEach(imgEl => {
+              imgEl.addEventListener('click', () => {
+                const idx = parseInt(imgEl.dataset.img);
+                openImageViewer(sub.images[idx]);
+              });
+            });
+            list.appendChild(card);
+          });
+          gsap.fromTo('#historyList > div', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, stagger: .06, ease: 'power2.out' });
+        },
+        (err) => {
+          console.error(err);
+          list.innerHTML = `<div class="glass glass-strong p-6 text-center text-red-500 text-sm">Gagal Memuat Riwayat.</div>`;
+        }
+      );
+    }
+
+    function openImageViewer(src) {
+      $('#imgViewerImg').src = src;
+      $('#imgViewer').classList.add('active');
+    }
+    $('#imgViewer').addEventListener('click', () => $('#imgViewer').classList.remove('active'));
+
+    // ===== WALLET =====
+    function renderWalletInfo() {
+      const w = currentUser.wallet;
+      const info = $('#walletInfo');
+      const formCard = $('#walletFormCard');
+      if (w && w.type) {
+        info.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+            <p class="text-xs text-emerald-600 font-semibold mb-1">✓ Akun E-Wallet Terkait</p>
+            <p class="text-sm font-bold">${escapeHtml(w.type)} · ${escapeHtml(w.number)}</p>
+            <p class="text-xs text-slate-500">a.n. ${escapeHtml(w.name)}</p>
+          </div>
+        `;
+        formCard.classList.add('hidden');
+      } else {
+        info.innerHTML = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-100"><p class="text-xs text-amber-600">⚠ Belum Ada Akun E-Wallet Terkait. Isi Form di Bawah.</p></div>`;
+        formCard.classList.remove('hidden');
+      }
+    }
+
+    $('#walletForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      setLoading(btn, true, 'Menyimpan...');
+      try {
+        const wallet = {
+          type: $('#walletType').value,
+          number: $('#walletNumber').value.trim(),
+          name: capitalize($('#walletName').value.trim())
+        };
+        if (!wallet.type || !wallet.number || !wallet.name) throw new Error('Lengkapi Semua Data');
+        await updateDoc(doc(db, 'users', currentUser.id), { wallet });
+        showToast('Akun E-Wallet Berhasil Disimpan!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal Menyimpan', 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    // ===== WITHDRAW =====
+    $('#withdrawBtn').addEventListener('click', async () => {
+      const amount = parseInt($('#withdrawAmount').value);
+      if (!currentUser.wallet || !currentUser.wallet.type) return showToast('Kaitkan Akun E-Wallet Terlebih Dahulu!', 'error');
+      if (!amount || amount < 10000) return showToast('Minimal Penarikan Rp 10.000', 'error');
+      if (amount > currentUser.balance) return showToast('Saldo Tidak Mencukupi', 'error');
+
+      const btn = $('#withdrawBtn');
+      setLoading(btn, true, 'Memproses...');
+      try {
+        const userRef = doc(db, 'users', currentUser.id);
+        const wdRef = doc(collection(db, 'withdrawals'));
+        await runTransaction(db, async (tx) => {
+          const userSnap = await tx.get(userRef);
+          const bal = userSnap.data().balance || 0;
+          if (bal < amount) throw new Error('Saldo Tidak Mencukupi');
+          tx.update(userRef, { balance: bal - amount });
+          tx.set(wdRef, {
+            userId: currentUser.id,
+            userName: currentUser.name,
+            userUsername: currentUser.username,
+            amount,
+            wallet: currentUser.wallet,
+            status: 'pending',
+            createdAt: serverTimestamp()
+          });
+        });
+        $('#withdrawAmount').value = '';
+        showToast('Permintaan Penarikan Berhasil Dikirim!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal Menarik Saldo', 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    function renderWithdrawHistory() {
+      if (!currentUser) return;
+      if (userWdUnsub) userWdUnsub();
+      const container = $('#withdrawHistory');
+      container.innerHTML = '<div class="skeleton h-12 w-full"></div>';
+      userWdUnsub = onSnapshot(
+        query(collection(db, 'withdrawals'), where('userId', '==', currentUser.id), orderBy('createdAt', 'desc')),
+        (snap) => {
+          container.innerHTML = '';
+          if (snap.empty) { container.innerHTML = '<p class="text-xs text-slate-400 text-center mt-3">Belum Ada Riwayat Penarikan.</p>'; return; }
+          snap.forEach(d => {
+            const w = d.data();
+            const time = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+            const badgeClass = w.status === 'done' ? 'badge-success' : w.status === 'pending' ? 'badge-pending' : 'badge-danger';
+            const badgeText = w.status === 'done' ? 'Selesai' : w.status === 'pending' ? 'Diproses' : 'Ditolak';
+            const el = document.createElement('div');
+            el.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100';
+            el.innerHTML = `
+              <div>
+                <p class="text-sm font-bold">${formatRupiah(w.amount)}</p>
+                <p class="text-[10px] text-slate-400">${time}</p>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            `;
+            container.appendChild(el);
+          });
+        }
+      );
+    }
+
+    // ===== ADMIN: CREATE JOB =====
+    $('#createJobForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type=submit]');
+      setLoading(btn, true, 'Membuat...');
+      try {
+        const message = capitalize($('#jobMessage').value.trim());
+        const link = $('#jobLink').value.trim();
+        const reward = parseInt($('#jobReward').value);
+        const slots = parseInt($('#jobSlots').value);
+        if (!message || !link || !reward || !slots) throw new Error('Lengkapi Semua Field');
+        await addDoc(collection(db, 'jobs'), {
+          message, link, reward, slots, slotsLeft: slots, createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast('Job Berhasil Dibuat!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Gagal Membuat Job', 'error');
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+
+    // ===== ADMIN: LISTEN JOBS =====
+    function listenAdminJobs() {
+      if (adminJobsUnsub) adminJobsUnsub();
+      const list = $('#adminJobsList');
+      list.innerHTML = skeletonCards(2);
+      adminJobsUnsub = onSnapshot(query(collection(db, 'jobs'), orderBy('createdAt', 'desc')), (snap) => {
+        list.innerHTML = '';
+        if (snap.empty) { list.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">Belum Ada Job.</p>'; return; }
+        snap.forEach(docSnap => {
+          const job = { id: docSnap.id, ...docSnap.data() };
+          const slotsLeft = job.slotsLeft ?? job.slots ?? 0;
+          const card = document.createElement('div');
+          card.className = 'glass glass-strong p-4';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <p class="text-sm font-semibold flex-1 min-w-0">${escapeHtml(job.message)}</p>
+              <span class="text-xs font-bold text-emerald-600 shrink-0">${formatRupiah(job.reward)}</span>
+            </div>
+            <a href="${escapeHtml(job.link)}" target="_blank" class="text-xs text-indigo-600 underline break-all">${escapeHtml(job.link)}</a>
+            <div class="flex items-center justify-between mt-3">
+              <span class="text-xs text-slate-500">Slot: <b class="${slotsLeft <= 0 ? 'text-red-500' : 'text-amber-600'}">${slotsLeft}</b> / ${job.slots}</span>
+              <div class="flex gap-2">
+                <button class="btn btn-ghost px-3 py-1.5 text-xs edit-job-btn">Edit Slot</button>
+                <button class="btn btn-danger px-3 py-1.5 text-xs delete-job-btn">Hapus</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('.delete-job-btn').addEventListener('click', () => confirmDeleteJob(job));
+          card.querySelector('.edit-job-btn').addEventListener('click', () => editJobSlots(job));
+          list.appendChild(card);
+        });
+        gsap.fromTo('#adminJobsList > div', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, stagger: .05, ease: 'power2.out' });
+      });
+    }
+
+    async function confirmDeleteJob(job) {
+      if (!confirm(`Hapus Job: "${job.message}"?`)) return;
+      try {
+        await deleteDoc(doc(db, 'jobs', job.id));
+        showToast('Job Dihapus', 'success');
+      } catch (err) {
+        showToast('Gagal Menghapus: ' + err.message, 'error');
+      }
+    }
+
+    async function editJobSlots(job) {
+      const current = job.slotsLeft ?? job.slots;
+      const val = prompt('Masukkan Jumlah Slot Tersisa Baru:', current);
+      if (val === null) return;
+      const n = parseInt(val);
+      if (isNaN(n) || n < 0) return showToast('Angka Tidak Valid', 'error');
+      try {
+        await updateDoc(doc(db, 'jobs', job.id), { slotsLeft: n, slots: Math.max(job.slots || 0, n) });
+        showToast('Slot Diperbarui', 'success');
+      } catch (err) {
+        showToast('Gagal Update: ' + err.message, 'error');
+      }
+    }
+
+    // ===== ADMIN: SUBMISSIONS =====
+    function listenAdminSubmissions() {
+      if (adminSubsUnsub) adminSubsUnsub();
+      const list = $('#adminSubmissionsList');
+      list.innerHTML = skeletonCards(2);
+      adminSubsUnsub = onSnapshot(
+        query(collection(db, 'submissions'), where('status', '==', 'pending'), orderBy('createdAt', 'desc')),
+        (snap) => {
+          list.innerHTML = '';
+          if (snap.empty) { list.innerHTML = '<div class="glass glass-strong p-8 text-center text-slate-500 text-sm">Tidak Ada Bukti Pending. Semua Sudah Diverifikasi! 🎉</div>'; return; }
+          snap.forEach(docSnap => {
+            const sub = { id: docSnap.id, ...docSnap.data() };
+            const time = sub.createdAt?.toDate ? sub.createdAt.toDate().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+            const card = document.createElement('div');
+            card.className = 'glass glass-strong p-4';
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-bold truncate">${escapeHtml(sub.userName)} <span class="text-slate-400">@${escapeHtml(sub.userUsername)}</span></p>
+                  <p class="text-xs text-slate-400">${time}</p>
+                </div>
+                <span class="badge badge-pending shrink-0">Pending</span>
+              </div>
+              <p class="text-sm mb-1">${escapeHtml(sub.jobMessage)}</p>
+              <p class="text-sm font-bold text-emerald-600 mb-3">${formatRupiah(sub.jobReward)}</p>
+              <div class="flex flex-wrap gap-2 mb-3">
+                ${(sub.images || []).map((img, idx) => `<img src="${img}" class="w-16 h-16 rounded-lg object-cover border border-slate-200 cursor-pointer sub-img" data-img="${idx}" />`).join('')}
+              </div>
+              <div class="flex gap-2">
+                <button class="btn btn-success flex-1 py-2 text-xs acc-btn">✓ ACC (Terima)</button>
+                <button class="btn btn-danger flex-1 py-2 text-xs reject-btn">✕ Tolak</button>
+              </div>
+            `;
+            card.querySelectorAll('.sub-img').forEach((imgEl, idx) => {
+              imgEl.addEventListener('click', () => openImageViewer(sub.images[idx]));
+            });
+            card.querySelector('.acc-btn').addEventListener('click', () => confirmSubmission(sub, 'acc'));
+            card.querySelector('.reject-btn').addEventListener('click', () => confirmSubmission(sub, 'reject'));
+            list.appendChild(card);
+          });
+          gsap.fromTo('#adminSubmissionsList > div', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, stagger: .06, ease: 'power2.out' });
+        }
+      );
+    }
+
+    function confirmSubmission(sub, action) {
+      const isAcc = action === 'acc';
+      $('#confirmIcon').className = `w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center ${isAcc ? 'bg-emerald-50' : 'bg-red-50'}`;
+      $('#confirmIcon').innerHTML = isAcc
+        ? '<svg class="w-7 h-7 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+        : '<svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+      $('#confirmTitle').textContent = isAcc ? 'ACC Pengajuan?' : 'Tolak Pengajuan?';
+      $('#confirmDesc').textContent = isAcc
+        ? `Saldo ${formatRupiah(sub.jobReward)} Akan Ditambahkan Ke ${sub.userName}.`
+        : `Slot Job Akan Dikembalikan +1. Pengguna Akan Menerima Status Ditolak.`;
+      const okBtn = $('#confirmOk');
+      okBtn.className = `btn flex-1 py-2.5 ${isAcc ? 'btn-success' : 'btn-danger'}`;
+      okBtn.textContent = isAcc ? 'Ya, ACC' : 'Ya, Tolak';
+      pendingConfirmAction = { sub, action };
+      $('#confirmModal').classList.add('active');
+      gsap.fromTo('#confirmModal .modal-box', { scale: .92, y: 20 }, { scale: 1, y: 0, duration: .3, ease: 'power2.out' });
+    }
+    $('#confirmCancel').addEventListener('click', () => {
+      $('#confirmModal').classList.remove('active');
+      pendingConfirmAction = null;
+    });
+    $('#confirmModal').addEventListener('click', (e) => {
+      if (e.target === $('#confirmModal')) {
+        $('#confirmModal').classList.remove('active');
+        pendingConfirmAction = null;
+      }
+    });
+
+    $('#confirmOk').addEventListener('click', async () => {
+      if (!pendingConfirmAction) return;
+      const { sub, action } = pendingConfirmAction;
+      const okBtn = $('#confirmOk');
+      setLoading(okBtn, true, 'Memproses...');
+      try {
+        const subRef = doc(db, 'submissions', sub.id);
+        const jobRef = doc(db, 'jobs', sub.jobId);
+        const userRef = doc(db, 'users', sub.userId);
+
+        if (action === 'acc') {
+          await runTransaction(db, async (tx) => {
+            const subSnap = await tx.get(subRef);
+            if (!subSnap.exists() || subSnap.data().status !== 'pending') throw new Error('Data Sudah Diproses');
+            const userSnap = await tx.get(userRef);
+            if (!userSnap.exists()) throw new Error('User Tidak Ditemukan');
+            const bal = userSnap.data().balance || 0;
+            tx.update(subRef, { status: 'acc', verifiedAt: serverTimestamp() });
+            tx.update(userRef, { balance: bal + (sub.jobReward || 0) });
+          });
+          showToast(`ACC Berhasil! Saldo ${sub.userName} Bertambah.`, 'success');
+        } else {
+          await runTransaction(db, async (tx) => {
+            const subSnap = await tx.get(subRef);
+            if (!subSnap.exists() || subSnap.data().status !== 'pending') throw new Error('Data Sudah Diproses');
+            const jobSnap = await tx.get(jobRef);
+            tx.update(subRef, { status: 'rejected', verifiedAt: serverTimestamp() });
+            if (jobSnap.exists()) {
+              const left = jobSnap.data().slotsLeft ?? 0;
+              tx.update(jobRef, { slotsLeft: left + 1 });
+            }
+          });
+          showToast('Pengajuan Ditolak. Slot Dikembalikan.', 'info');
+        }
+        $('#confirmModal').classList.remove('active');
+        pendingConfirmAction = null;
+      } catch (err) {
+        showToast(err.message || 'Gagal Memproses', 'error');
+      } finally {
+        setLoading(okBtn, false);
+      }
+    });
+
+    // ===== ADMIN: WITHDRAWALS =====
+    function listenAdminWithdrawals() {
+      if (adminWdUnsub) adminWdUnsub();
+      const list = $('#adminWithdrawalsList');
+      list.innerHTML = skeletonCards(2);
+      adminWdUnsub = onSnapshot(
+        query(collection(db, 'withdrawals'), orderBy('createdAt', 'desc')),
+        (snap) => {
+          list.innerHTML = '';
+          if (snap.empty) { list.innerHTML = '<div class="glass glass-strong p-8 text-center text-slate-500 text-sm">Belum Ada Permintaan Penarikan.</div>'; return; }
+          snap.forEach(docSnap => {
+            const w = { id: docSnap.id, ...docSnap.data() };
+            const time = w.createdAt?.toDate ? w.createdAt.toDate().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+            const badgeClass = w.status === 'done' ? 'badge-success' : w.status === 'pending' ? 'badge-pending' : 'badge-danger';
+            const badgeText = w.status === 'done' ? 'Selesai' : w.status === 'pending' ? 'Pending' : 'Ditolak';
+            const card = document.createElement('div');
+            card.className = 'glass glass-strong p-4';
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-bold">${escapeHtml(w.userName)} <span class="text-slate-400">@${escapeHtml(w.userUsername)}</span></p>
+                  <p class="text-xs text-slate-400">${time}</p>
+                </div>
+                <span class="badge ${badgeClass} shrink-0">${badgeText}</span>
+              </div>
+              <p class="text-lg font-extrabold text-emerald-600 mb-2">${formatRupiah(w.amount)}</p>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs mb-3">
+                <p><span class="text-slate-400">E-Wallet:</span> <b>${escapeHtml(w.wallet?.type || '-')}</b></p>
+                <p><span class="text-slate-400">Nomor:</span> <b>${escapeHtml(w.wallet?.number || '-')}</b></p>
+                <p><span class="text-slate-400">Pemilik:</span> <b>${escapeHtml(w.wallet?.name || '-')}</b></p>
+              </div>
+              ${w.status === 'pending' ? `<button class="btn btn-success w-full py-2 text-xs done-btn">Tandai Selesai</button>` : ''}
+            `;
+            const doneBtn = card.querySelector('.done-btn');
+            if (doneBtn) {
+              doneBtn.addEventListener('click', async () => {
+                setLoading(doneBtn, true, 'Memproses...');
+                try {
+                  await updateDoc(doc(db, 'withdrawals', w.id), { status: 'done', doneAt: serverTimestamp() });
+                  showToast('Penarikan Ditandai Selesai', 'success');
+                } catch (err) {
+                  showToast('Gagal: ' + err.message, 'error');
+                } finally {
+                  setLoading(doneBtn, false);
+                }
+              });
+            }
+            list.appendChild(card);
+          });
+          gsap.fromTo('#adminWithdrawalsList > div', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, stagger: .06, ease: 'power2.out' });
+        }
+      );
+    }
+
+    // ===== ADMIN: USERS & ONLINE STATUS =====
+    function listenAdminUsers() {
+      if (adminUsersUnsub) adminUsersUnsub();
+      const list = $('#adminUsersList');
+      list.innerHTML = skeletonCards(3);
+      adminUsersUnsub = onSnapshot(query(collection(db, 'users'), orderBy('createdAt', 'desc')), (snap) => {
+        list.innerHTML = '';
+        if (snap.empty) { list.innerHTML = '<div class="glass glass-strong p-8 text-center text-slate-500 text-sm">Belum Ada Pengguna Terdaftar.</div>'; $('#onlineCount').textContent = '0'; $('#offlineCount').textContent = '0'; return; }
+        const now = Date.now();
+        const ONLINE_THRESHOLD = 45000; // 45 detik
+        let onlineCount = 0, offlineCount = 0;
+
+        snap.forEach(docSnap => {
+          const u = { id: docSnap.id, ...docSnap.data() };
+          let isOnline = false;
+          if (u.lastSeen) {
+            const lastSeenMs = u.lastSeen.toDate ? u.lastSeen.toDate().getTime() : (typeof u.lastSeen === 'number' ? u.lastSeen : 0);
+            isOnline = (now - lastSeenMs) < ONLINE_THRESHOLD;
+          }
+          if (isOnline) onlineCount++; else offlineCount++;
+
+          const time = u.createdAt?.toDate ? u.createdAt.toDate().toLocaleString('id-ID', { dateStyle: 'medium' }) : '-';
+          const card = document.createElement('div');
+          card.className = 'glass glass-strong p-4';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="${isOnline ? 'dot-online' : 'dot-offline'}"></span>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold truncate">${escapeHtml(u.name || '-')}</p>
+                  <p class="text-xs text-slate-400 truncate">@${escapeHtml(u.username || '-')} · ${escapeHtml(u.email || '-')}</p>
+                </div>
+              </div>
+              <span class="badge ${isOnline ? 'badge-online' : 'badge-offline'} shrink-0">${isOnline ? 'Online' : 'Offline'}</span>
+            </div>
+            <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
+              <div>
+                <p class="text-[10px] text-slate-400">Saldo</p>
+                <p class="text-sm font-bold text-emerald-600">${formatRupiah(u.balance)}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] text-slate-400">Terdaftar</p>
+                <p class="text-xs text-slate-500">${time}</p>
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        $('#onlineCount').textContent = onlineCount;
+        $('#offlineCount').textContent = offlineCount;
+        gsap.fromTo('#adminUsersList > div', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .4, stagger: .04, ease: 'power2.out' });
+      });
+    }
+
+    // ===== GSAP WORD REVEAL =====
+    function initWordReveal() {
+      $$('h2, h3').forEach(el => {
+        if (el.dataset.wordReveal) return;
+        el.dataset.wordReveal = '1';
+        const text = el.textContent.trim();
+        if (!text) return;
+        el.innerHTML = text.split(/\s+/).map(w => `<span class="word-reveal inline-block">${w}</span>`).join(' ');
+        const words = el.querySelectorAll('.word-reveal');
+        gsap.to(words, {
+          opacity: 1, y: 0, duration: .55, stagger: .06, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+        });
+      });
+    }
+
+    // ===== SESSION RESTORE =====
+    async function restoreSession() {
+      const sess = loadSession();
+      if (!sess) return false;
+      if (sess.type === 'admin') {
+        isAdmin = true;
+        currentUser = { id: 'admin', name: 'Developer', username: 'Admin' };
+        enterAdminApp();
+        return true;
+      }
+      if (sess.type === 'user' && sess.userId) {
+        try {
+          const userSnap = await getDoc(doc(db, 'users', sess.userId));
+          if (userSnap.exists()) {
+            currentUser = { id: userSnap.id, ...userSnap.data() };
+            isAdmin = false;
+            await enterUserApp();
+            return true;
+          } else {
+            clearSession();
+          }
+        } catch (e) {
+          console.warn('Session restore failed', e);
+        }
+      }
+      return false;
+    }
+
+    // ===== INITIALIZE =====
+    initWordReveal();
+    window.addEventListener('offline', () => showToast('Koneksi Terputus. Beberapa Fitur Mungkin Tidak Tersedia.', 'error'));
+    window.addEventListener('online', () => showToast('Koneksi Kembali Online!', 'success'));
+
+    (async () => {
+      const restored = await restoreSession();
+      if (!restored) {
+        gsap.fromTo('#authScreen > div', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power2.out' });
+      }
+    })();
+
+    console.log('%cJobfrlnc Ready 🚀', 'color:#4f46e5;font-weight:bold;font-size:14px');
+  </script>
+</body>
+</html>
